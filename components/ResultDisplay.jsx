@@ -1,130 +1,127 @@
 'use client'
 
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Copy, Download, RefreshCw, CheckCircle2, TrendingUp } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
 
 export default function ResultDisplay({ results, onRegenerate }) {
   const [copiedIndex, setCopiedIndex] = useState(null)
+  const [activeTab, setActiveTab] = useState(0)
 
   const handleCopy = async (text, index) => {
     await navigator.clipboard.writeText(text)
     setCopiedIndex(index)
-    toast.success('Copied to clipboard!')
     setTimeout(() => setCopiedIndex(null), 2000)
   }
 
   if (!results || results.length === 0) {
     return (
-      <Card className="bg-black/50 border-green-500/20 p-12">
+      <div className="card-dark rounded-lg p-12">
         <div className="text-center space-y-4">
-          <div className="h-20 w-20 mx-auto rounded-full bg-green-500/10 flex items-center justify-center">
-            <TrendingUp className="h-10 w-10 text-green-500/50" />
+          <div className="h-20 w-20 mx-auto rounded-full flex items-center justify-center" style={{ background: 'rgba(102, 126, 234, 0.1)' }}>
+            <TrendingUp className="h-10 w-10" style={{ color: '#667eea' }} />
           </div>
-          <h3 className="text-xl font-semibold text-gray-400">No Enhanced Prompts Yet</h3>
-          <p className="text-sm text-gray-600 max-w-sm mx-auto">
+          <h3 className="text-xl font-semibold" style={{ color: '#999' }}>No Enhanced Prompts Yet</h3>
+          <p className="text-sm max-w-sm mx-auto" style={{ color: '#666' }}>
             Enter a prompt and click enhance to see AI-powered improvements here
           </p>
         </div>
-      </Card>
+      </div>
     )
   }
 
   return (
-    <Card className="bg-black/50 border-green-500/20">
+    <div className="card-dark rounded-lg">
       <div className="p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-green-400">Enhanced Prompts</h2>
-          <Button
+          <h2 className="text-lg font-semibold gradient-text">Enhanced Prompts</h2>
+          <button
             onClick={onRegenerate}
-            variant="outline"
-            size="sm"
-            className="border-green-500/30 text-green-400 hover:bg-green-500/10"
+            className="px-3 py-1.5 rounded text-sm flex items-center space-x-2"
+            style={{ border: '1px solid #667eea', color: '#667eea' }}
           >
-            <RefreshCw className="h-3 w-3 mr-2" />
-            Regenerate
-          </Button>
+            <RefreshCw className="h-3 w-3" />
+            <span>Regenerate</span>
+          </button>
         </div>
 
-        <Tabs defaultValue="0" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-black/50">
+        <div className="space-y-4">
+          <div className="flex space-x-2">
             {results.map((_, index) => (
-              <TabsTrigger
+              <button
                 key={index}
-                value={index.toString()}
-                className="data-[state=active]:bg-green-500/20 data-[state=active]:text-green-400"
+                onClick={() => setActiveTab(index)}
+                className="px-4 py-2 rounded text-sm transition-colors"
+                style={{
+                  background: activeTab === index ? 'rgba(102, 126, 234, 0.2)' : '#111',
+                  color: activeTab === index ? '#fff' : '#999',
+                  border: `1px solid ${activeTab === index ? '#667eea' : '#333'}`
+                }}
               >
                 Version {index + 1}
-              </TabsTrigger>
+              </button>
             ))}
-          </TabsList>
+          </div>
 
-          {results.map((result, index) => (
-            <TabsContent key={index} value={index.toString()} className="space-y-4 mt-4">
+          {results[activeTab] && (
+            <div className="space-y-4">
               <div className="relative">
                 <div className="absolute top-2 right-2 flex space-x-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleCopy(result.enhanced, index)}
-                    className="text-gray-400 hover:text-green-400"
+                  <button
+                    onClick={() => handleCopy(results[activeTab].enhanced, activeTab)}
+                    className="p-2 rounded hover:bg-gray-800"
+                    style={{ color: '#999' }}
                   >
-                    {copiedIndex === index ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-400" />
+                    {copiedIndex === activeTab ? (
+                      <CheckCircle2 className="h-4 w-4" style={{ color: '#00ff00' }} />
                     ) : (
                       <Copy className="h-4 w-4" />
                     )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-gray-400 hover:text-green-400"
+                  </button>
+                  <button
+                    className="p-2 rounded hover:bg-gray-800"
+                    style={{ color: '#999' }}
                   >
                     <Download className="h-4 w-4" />
-                  </Button>
+                  </button>
                 </div>
 
                 <div className="pr-20">
                   <div className="flex items-center space-x-2 mb-3">
-                    <Badge className="bg-green-500/20 text-green-400 border-green-500/30">
-                      Score: {result.score}/100
-                    </Badge>
-                    <Badge variant="outline" className="border-green-500/30 text-gray-400">
-                      {result.technique}
-                    </Badge>
+                    <span className="px-2 py-1 rounded text-xs" style={{ background: 'rgba(102, 126, 234, 0.2)', color: '#667eea' }}>
+                      Score: {results[activeTab].score}/100
+                    </span>
+                    <span className="px-2 py-1 rounded text-xs" style={{ border: '1px solid #333', color: '#999' }}>
+                      {results[activeTab].technique}
+                    </span>
                   </div>
 
-                  <div className="bg-black/60 border border-green-500/10 rounded-lg p-4">
-                    <pre className="text-sm text-gray-100 whitespace-pre-wrap font-mono">
-                      {result.enhanced}
+                  <div className="p-4 rounded-lg" style={{ background: '#111', border: '1px solid #333' }}>
+                    <pre className="text-sm whitespace-pre-wrap font-mono" style={{ color: '#ccc' }}>
+                      {results[activeTab].enhanced}
                     </pre>
                   </div>
                 </div>
               </div>
 
-              {result.improvements && result.improvements.length > 0 && (
-                <Alert className="bg-green-500/5 border-green-500/20">
-                  <TrendingUp className="h-4 w-4 text-green-400" />
-                  <AlertDescription className="text-gray-300">
-                    <span className="font-semibold text-green-400 block mb-2">Improvements Made:</span>
-                    <ul className="list-disc list-inside space-y-1 text-sm">
-                      {result.improvements.map((improvement, i) => (
-                        <li key={i} className="text-gray-400">{improvement}</li>
-                      ))}
-                    </ul>
-                  </AlertDescription>
-                </Alert>
+              {results[activeTab].improvements && results[activeTab].improvements.length > 0 && (
+                <div className="p-4 rounded-lg" style={{ background: 'rgba(102, 126, 234, 0.05)', border: '1px solid rgba(102, 126, 234, 0.2)' }}>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <TrendingUp className="h-4 w-4" style={{ color: '#667eea' }} />
+                    <span className="font-semibold text-sm" style={{ color: '#667eea' }}>Improvements Made:</span>
+                  </div>
+                  <ul className="space-y-1">
+                    {results[activeTab].improvements.map((improvement, i) => (
+                      <li key={i} className="text-sm" style={{ color: '#999' }}>
+                        • {improvement}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-            </TabsContent>
-          ))}
-        </Tabs>
+            </div>
+          )}
+        </div>
       </div>
-    </Card>
+    </div>
   )
 }

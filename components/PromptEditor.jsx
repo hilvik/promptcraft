@@ -1,18 +1,10 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Mic, Copy, Sparkles, Loader2, FileText, Zap } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
+import { useState } from 'react'
+import { Mic, Copy, Zap, Loader2 } from 'lucide-react'
 
 export default function PromptEditor({ onEnhance, isLoading }) {
   const [prompt, setPrompt] = useState('')
-  const [isRecording, setIsRecording] = useState(false)
-  const textareaRef = useRef(null)
   
   const charCount = prompt.length
   const maxChars = 5000
@@ -26,13 +18,6 @@ export default function PromptEditor({ onEnhance, isLoading }) {
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(prompt)
-    toast.success('Copied to clipboard')
-  }
-
-  const handlePaste = async () => {
-    const text = await navigator.clipboard.readText()
-    setPrompt(text)
-    toast.success('Pasted from clipboard')
   }
 
   const quickPrompts = [
@@ -43,39 +28,28 @@ export default function PromptEditor({ onEnhance, isLoading }) {
   ]
 
   return (
-    <Card className="glass border-white/[0.08] overflow-hidden">
-      <div className="border-b border-white/[0.08] p-4">
+    <div className="card-dark rounded-lg overflow-hidden">
+      <div className="p-4" style={{ borderBottom: '1px solid #333' }}>
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="h-8 w-8 rounded-lg bg-indigo-500/10 flex items-center justify-center">
-              <FileText className="h-4 w-4 text-indigo-400" />
-            </div>
-            <div>
-              <h2 className="text-sm font-semibold text-white">Original Prompt</h2>
-              <p className="text-xs text-neutral-500">Enter or paste your prompt below</p>
-            </div>
+          <div>
+            <h2 className="text-sm font-semibold" style={{ color: '#fff' }}>Original Prompt</h2>
+            <p className="text-xs" style={{ color: '#666' }}>Enter or paste your prompt below</p>
           </div>
           <div className="flex items-center space-x-2">
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={handleCopy}
               disabled={!prompt}
-              className="h-8 w-8 text-neutral-400 hover:text-white"
+              className="p-2 rounded hover:bg-gray-800 disabled:opacity-50"
+              style={{ color: '#999' }}
             >
               <Copy className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsRecording(!isRecording)}
-              className={cn(
-                "h-8 w-8",
-                isRecording ? "text-red-400" : "text-neutral-400 hover:text-white"
-              )}
+            </button>
+            <button
+              className="p-2 rounded hover:bg-gray-800"
+              style={{ color: '#999' }}
             >
               <Mic className="h-3.5 w-3.5" />
-            </Button>
+            </button>
           </div>
         </div>
       </div>
@@ -83,12 +57,13 @@ export default function PromptEditor({ onEnhance, isLoading }) {
       <div className="p-4 space-y-4">
         {prompt.length === 0 && (
           <div className="flex flex-wrap gap-2 mb-3">
-            <span className="text-xs text-neutral-500">Quick starts:</span>
+            <span className="text-xs" style={{ color: '#666' }}>Quick starts:</span>
             {quickPrompts.map((qp, i) => (
               <button
                 key={i}
                 onClick={() => setPrompt(qp)}
-                className="text-xs px-2 py-1 rounded-full bg-white/5 text-neutral-400 hover:bg-white/10 hover:text-white transition-colors"
+                className="text-xs px-2 py-1 rounded-full transition-colors"
+                style={{ background: '#222', color: '#999' }}
               >
                 {qp}
               </button>
@@ -96,57 +71,45 @@ export default function PromptEditor({ onEnhance, isLoading }) {
           </div>
         )}
 
-        <Textarea
-          ref={textareaRef}
+        <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="Enter your prompt here..."
-          className={cn(
-            "min-h-[180px] bg-white/[0.02] border-white/[0.08]",
-            "placeholder:text-neutral-600 text-neutral-100",
-            "focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/20",
-            "resize-none text-sm leading-relaxed"
-          )}
+          className="w-full min-h-[180px] p-3 rounded resize-none"
+          style={{
+            background: '#111',
+            border: '1px solid #333',
+            color: '#fff'
+          }}
           maxLength={maxChars}
         />
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4 text-xs text-neutral-500">
+          <div className="flex items-center space-x-4 text-xs" style={{ color: '#666' }}>
             <span>{wordCount} words</span>
             <span>•</span>
             <span>{charCount}/{maxChars} characters</span>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handlePaste}
-              className="border-white/10 text-neutral-400 hover:text-white hover:bg-white/5"
-            >
-              Paste
-            </Button>
-            <Button
-              onClick={handleEnhance}
-              disabled={!prompt.trim() || isLoading}
-              size="sm"
-              className="gradient-main text-white hover:opacity-90"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                  Enhancing
-                </>
-              ) : (
-                <>
-                  <Zap className="mr-2 h-3.5 w-3.5" />
-                  Enhance
-                </>
-              )}
-            </Button>
-          </div>
+          <button
+            onClick={handleEnhance}
+            disabled={!prompt.trim() || isLoading}
+            className="px-4 py-2 rounded gradient-main text-white text-sm font-medium disabled:opacity-50 flex items-center space-x-2"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>Enhancing</span>
+              </>
+            ) : (
+              <>
+                <Zap className="h-3.5 w-3.5" />
+                <span>Enhance</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
-    </Card>
+    </div>
   )
 }

@@ -1,20 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Card } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
-import { 
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { Info, Settings2 } from 'lucide-react'
 import { enhancementModes, enhancementTechniques } from '@/config/prompts'
-import { cn } from '@/lib/utils'
 
 export default function EnhancementOptions({ options, onChange }) {
   const [showAdvanced, setShowAdvanced] = useState(false)
@@ -31,102 +19,115 @@ export default function EnhancementOptions({ options, onChange }) {
     onChange({ ...options, techniques: updated })
   }
 
-  const handleTemperatureChange = (value) => {
-    onChange({ ...options, temperature: value[0] })
+  const handleTemperatureChange = (e) => {
+    onChange({ ...options, temperature: parseFloat(e.target.value) })
   }
 
   return (
     <div className="space-y-4">
-      <Card className="bg-black/50 border-green-500/20 p-6">
+      <div className="card-dark rounded-lg p-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-green-400">Enhancement Mode</h3>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-500" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Choose the context for your enhanced prompt</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <h3 className="text-lg font-semibold gradient-text">Enhancement Mode</h3>
+            <Info className="h-4 w-4" style={{ color: '#666' }} />
           </div>
 
-          <RadioGroup value={options.mode} onValueChange={handleModeChange}>
-            <div className="grid grid-cols-2 gap-3">
-              {Object.values(enhancementModes).map((mode) => (
-                <label
-                  key={mode.id}
-                  htmlFor={mode.id}
-                  className={cn(
-                    "flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all",
-                    options.mode === mode.id
-                      ? "bg-green-500/10 border-green-500/50 text-green-400"
-                      : "bg-black/30 border-green-500/10 hover:border-green-500/30 text-gray-400"
-                  )}
-                >
-                  <RadioGroupItem value={mode.id} id={mode.id} className="border-green-500" />
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-2">
-                      <span>{mode.icon}</span>
-                      <span className="font-medium">{mode.name}</span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">{mode.description}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {Object.values(enhancementModes).map((mode) => (
+              <label
+                key={mode.id}
+                className="flex items-center space-x-3 p-3 rounded-lg cursor-pointer transition-all"
+                style={{
+                  background: options.mode === mode.id ? 'rgba(102, 126, 234, 0.2)' : '#111',
+                  border: `1px solid ${options.mode === mode.id ? '#667eea' : '#333'}`,
+                  color: options.mode === mode.id ? '#fff' : '#999'
+                }}
+              >
+                <input
+                  type="radio"
+                  value={mode.id}
+                  checked={options.mode === mode.id}
+                  onChange={() => handleModeChange(mode.id)}
+                  className="sr-only"
+                />
+                <div className="flex-1">
+                  <div className="flex items-center space-x-2">
+                    <span>{mode.icon}</span>
+                    <span className="font-medium">{mode.name}</span>
                   </div>
-                </label>
-              ))}
-            </div>
-          </RadioGroup>
+                  <p className="text-xs mt-1" style={{ color: '#666' }}>{mode.description}</p>
+                </div>
+              </label>
+            ))}
+          </div>
         </div>
-      </Card>
+      </div>
 
-      <Card className="bg-black/50 border-green-500/20 p-6">
+      <div className="card-dark rounded-lg p-6">
         <div className="space-y-4">
           <button
             onClick={() => setShowAdvanced(!showAdvanced)}
             className="flex items-center justify-between w-full text-left"
           >
-            <h3 className="text-lg font-semibold text-green-400">Advanced Settings</h3>
-            <Settings2 className={cn(
-              "h-4 w-4 text-gray-500 transition-transform",
-              showAdvanced && "rotate-90"
-            )} />
+            <h3 className="text-lg font-semibold gradient-text">Advanced Settings</h3>
+            <Settings2 
+              className="h-4 w-4 transition-transform"
+              style={{ 
+                color: '#666',
+                transform: showAdvanced ? 'rotate(90deg)' : 'rotate(0deg)'
+              }} 
+            />
           </button>
 
           {showAdvanced && (
-            <div className="space-y-6 pt-4 animate-in slide-in-from-top-2">
+            <div className="space-y-6 pt-4">
               <div className="space-y-4">
-                <Label className="text-gray-400">Enhancement Techniques</Label>
+                <label style={{ color: '#999' }}>Enhancement Techniques</label>
                 {Object.values(enhancementTechniques).map((technique) => (
                   <div key={technique.id} className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-gray-300">{technique.name}</p>
-                      <p className="text-xs text-gray-500">{technique.description}</p>
+                      <p className="text-sm font-medium" style={{ color: '#ccc' }}>{technique.name}</p>
+                      <p className="text-xs" style={{ color: '#666' }}>{technique.description}</p>
                     </div>
-                    <Switch
-                      checked={options.techniques?.includes(technique.id)}
-                      onCheckedChange={() => handleTechniqueToggle(technique.id)}
-                      className="data-[state=checked]:bg-green-500"
-                    />
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={options.techniques?.includes(technique.id)}
+                        onChange={() => handleTechniqueToggle(technique.id)}
+                        className="sr-only"
+                      />
+                      <div className={`w-11 h-6 rounded-full transition-colors ${
+                        options.techniques?.includes(technique.id) 
+                          ? 'bg-gradient-to-r from-purple-600 to-blue-600' 
+                          : 'bg-gray-700'
+                      }`}>
+                        <div className={`h-5 w-5 bg-white rounded-full transition-transform ${
+                          options.techniques?.includes(technique.id) 
+                            ? 'translate-x-6' 
+                            : 'translate-x-0.5'
+                        } mt-0.5`} />
+                      </div>
+                    </label>
                   </div>
                 ))}
               </div>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <Label className="text-gray-400">Creativity Level</Label>
-                  <span className="text-sm text-green-400">{options.temperature || 0.7}</span>
+                  <label style={{ color: '#999' }}>Creativity Level</label>
+                  <span className="text-sm gradient-text">{options.temperature || 0.7}</span>
                 </div>
-                <Slider
-                  value={[options.temperature || 0.7]}
-                  onValueChange={handleTemperatureChange}
-                  min={0}
-                  max={1}
-                  step={0.1}
-                  className="[&_[role=slider]]:bg-green-500 [&_[role=slider]]:border-green-400"
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={options.temperature || 0.7}
+                  onChange={handleTemperatureChange}
+                  className="w-full"
+                  style={{ background: '#333' }}
                 />
-                <div className="flex justify-between text-xs text-gray-600">
+                <div className="flex justify-between text-xs" style={{ color: '#666' }}>
                   <span>Focused</span>
                   <span>Balanced</span>
                   <span>Creative</span>
@@ -135,7 +136,7 @@ export default function EnhancementOptions({ options, onChange }) {
             </div>
           )}
         </div>
-      </Card>
+      </div>
     </div>
   )
 }

@@ -1,11 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import { Sparkles, Library, Clock, TrendingUp, Menu, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { usePathname } from 'next/navigation'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 export default function Header() {
   const pathname = usePathname()
@@ -19,14 +17,14 @@ export default function Header() {
   ]
 
   return (
-    <header className="sticky top-0 z-50 w-full glass border-b border-white/[0.08]">
+    <header className="sticky top-0 z-50 w-full" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(10px)', borderBottom: '1px solid #333' }}>
       <div className="container mx-auto px-4">
         <div className="flex h-14 items-center justify-between">
           <Link href="/" className="flex items-center space-x-3">
-            <div className="h-8 w-8 rounded-lg gradient-main flex items-center justify-center shine">
+            <div className="h-8 w-8 rounded-lg gradient-main flex items-center justify-center">
               <Sparkles className="h-4 w-4 text-white" />
             </div>
-            <span className="text-lg font-semibold text-white hidden sm:block">PromptCraft</span>
+            <span className="text-lg font-semibold hidden sm:block" style={{ color: '#fff' }}>PromptCraft</span>
           </Link>
 
           <nav className="hidden md:flex items-center space-x-1">
@@ -35,18 +33,16 @@ export default function Header() {
               const isActive = pathname === item.href
               return (
                 <Link key={item.href} href={item.href}>
-                  <Button
-                    variant="ghost"
-                    className={cn(
-                      "flex items-center space-x-2 h-9 px-3",
-                      isActive 
-                        ? "text-white bg-white/10" 
-                        : "text-neutral-400 hover:text-white hover:bg-white/5"
-                    )}
+                  <button
+                    className="flex items-center space-x-2 h-9 px-3 rounded-md transition-colors"
+                    style={{
+                      background: isActive ? 'rgba(255,255,255,0.2)' : 'transparent',
+                      color: isActive ? '#fff' : '#999'
+                    }}
                   >
                     <Icon className="h-4 w-4" />
                     <span className="text-sm">{item.label}</span>
-                  </Button>
+                  </button>
                 </Link>
               )
             })}
@@ -54,47 +50,42 @@ export default function Header() {
 
           <div className="flex items-center space-x-3">
             <div className="hidden sm:flex items-center space-x-2 text-xs">
-              <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-neutral-400">API Connected</span>
+              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              <span style={{ color: '#999' }}>API Connected</span>
             </div>
             
-            <Button 
-              size="sm"
-              className="gradient-main text-white hover:opacity-90 hidden sm:inline-flex"
-            >
+            <button className="px-4 py-1.5 rounded gradient-main text-white text-sm hidden sm:inline-flex">
               Upgrade
-            </Button>
+            </button>
 
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
+            <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2"
+              style={{ color: '#fff' }}
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </Button>
+            </button>
           </div>
         </div>
 
-        {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-white/[0.08]">
+          <div className="md:hidden py-4" style={{ borderTop: '1px solid #333' }}>
             {navItems.map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
               return (
                 <Link key={item.href} href={item.href}>
-                  <Button
-                    variant="ghost"
-                    className={cn(
-                      "w-full justify-start",
-                      isActive ? "text-white bg-white/10" : "text-neutral-400"
-                    )}
+                  <button
+                    className="w-full flex items-center space-x-2 p-2 rounded"
+                    style={{
+                      background: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
+                      color: isActive ? '#fff' : '#999'
+                    }}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <Icon className="h-4 w-4 mr-2" />
-                    {item.label}
-                  </Button>
+                    <Icon className="h-4 w-4" />
+                    <span>{item.label}</span>
+                  </button>
                 </Link>
               )
             })}

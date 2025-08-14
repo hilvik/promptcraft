@@ -2,30 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import Header from '@/components/layout/Header'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { 
-  Clock, 
-  Search, 
-  Filter,
-  Copy,
-  Trash2,
-  ExternalLink,
-  Calendar,
-  BarChart3
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
-import { toast } from 'sonner'
+import { Clock, Search, Copy, Trash2, Calendar, BarChart3 } from 'lucide-react'
 
 export default function HistoryPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [history, setHistory] = useState([])
 
   useEffect(() => {
-    // Load history from localStorage
     const savedHistory = localStorage.getItem('promptHistory')
     if (savedHistory) {
       setHistory(JSON.parse(savedHistory))
@@ -33,143 +16,133 @@ export default function HistoryPage() {
   }, [])
 
   const filteredHistory = history.filter(item =>
-    item.original.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.enhanced.toLowerCase().includes(searchQuery.toLowerCase())
+    item.original?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.enhanced?.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   const handleCopy = async (text) => {
     await navigator.clipboard.writeText(text)
-    toast.success('Copied to clipboard')
   }
 
   const handleDelete = (id) => {
     const newHistory = history.filter(item => item.id !== id)
     setHistory(newHistory)
     localStorage.setItem('promptHistory', JSON.stringify(newHistory))
-    toast.success('Deleted from history')
   }
 
   const handleClearAll = () => {
     setHistory([])
     localStorage.removeItem('promptHistory')
-    toast.success('History cleared')
   }
 
   return (
-    <>
+    <div style={{ minHeight: '100vh', background: '#000' }}>
       <Header />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-white mb-2">Prompt History</h1>
-              <p className="text-neutral-400 text-sm">
+              <h1 className="text-2xl font-bold mb-2" style={{ color: '#fff' }}>
+                Prompt History
+              </h1>
+              <p style={{ color: '#999' }} className="text-sm">
                 View and manage your enhancement history
               </p>
             </div>
             <div className="flex items-center space-x-2">
-              <Badge variant="secondary" className="px-3 py-1">
+              <span className="px-3 py-1 rounded text-sm" style={{ background: '#222', color: '#999' }}>
                 {history.length} prompts
-              </Badge>
+              </span>
               {history.length > 0 && (
-                <Button
-                  size="sm"
-                  variant="outline"
+                <button
                   onClick={handleClearAll}
-                  className="border-red-500/30 text-red-400 hover:bg-red-500/10"
+                  className="px-3 py-1 rounded text-sm"
+                  style={{ background: '#330000', color: '#ff6666' }}
                 >
-                  <Trash2 className="h-3 w-3 mr-2" />
                   Clear All
-                </Button>
+                </button>
               )}
             </div>
           </div>
 
-          <Card className="glass border-white/[0.08]">
-            <div className="p-4 border-b border-white/[0.08]">
+          <div className="card-dark rounded-lg">
+            <div className="p-4" style={{ borderBottom: '1px solid #333' }}>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-500" />
-                <Input
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4" style={{ color: '#666' }} />
+                <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search history..."
-                  className="pl-9 bg-white/[0.02] border-white/[0.08]"
+                  className="w-full pl-9 pr-3 py-2 rounded"
+                  style={{ background: '#111', border: '1px solid #333', color: '#fff' }}
                 />
               </div>
             </div>
 
-            <ScrollArea className="h-[600px]">
-              <div className="p-4 space-y-3">
-                {filteredHistory.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Clock className="h-12 w-12 text-neutral-600 mx-auto mb-4" />
-                    <p className="text-neutral-400">No history yet</p>
-                    <p className="text-neutral-500 text-sm mt-1">
-                      Your enhanced prompts will appear here
-                    </p>
-                  </div>
-                ) : (
-                  filteredHistory.map((item) => (
-                    <div
-                      key={item.id}
-                      className="p-4 rounded-lg bg-white/[0.02] border border-white/[0.08] hover:bg-white/[0.04] transition-colors"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="flex items-center space-x-3">
-                          <Badge variant="outline" className="text-xs">
-                            {item.mode}
-                          </Badge>
-                          <span className="text-xs text-neutral-500">
-                            <Calendar className="h-3 w-3 inline mr-1" />
-                            {new Date(item.timestamp).toLocaleDateString()}
-                          </span>
-                          <span className="text-xs text-neutral-500">
-                            <BarChart3 className="h-3 w-3 inline mr-1" />
-                            Score: {item.score}%
-                          </span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => handleCopy(item.enhanced)}
-                            className="h-7 w-7"
-                          >
-                            <Copy className="h-3 w-3" />
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => handleDelete(item.id)}
-                            className="h-7 w-7 text-red-400 hover:text-red-300"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
+            <div className="p-4 space-y-3" style={{ maxHeight: '600px', overflowY: 'auto' }}>
+              {filteredHistory.length === 0 ? (
+                <div className="text-center py-12">
+                  <Clock className="h-12 w-12 mx-auto mb-4" style={{ color: '#666' }} />
+                  <p style={{ color: '#999' }}>No history yet</p>
+                </div>
+              ) : (
+                filteredHistory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 rounded-lg"
+                    style={{ background: '#111', border: '1px solid #333' }}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center space-x-3">
+                        <span className="text-xs px-2 py-1 rounded" style={{ background: '#222', color: '#999' }}>
+                          {item.mode}
+                        </span>
+                        <span className="text-xs" style={{ color: '#666' }}>
+                          <Calendar className="h-3 w-3 inline mr-1" />
+                          {new Date(item.timestamp).toLocaleDateString()}
+                        </span>
+                        <span className="text-xs" style={{ color: '#666' }}>
+                          <BarChart3 className="h-3 w-3 inline mr-1" />
+                          Score: {item.score}%
+                        </span>
                       </div>
-
-                      <div className="space-y-3">
-                        <div>
-                          <p className="text-xs text-neutral-500 mb-1">Original:</p>
-                          <p className="text-sm text-neutral-400 line-clamp-2">
-                            {item.original}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-neutral-500 mb-1">Enhanced:</p>
-                          <p className="text-sm text-neutral-300 line-clamp-3">
-                            {item.enhanced}
-                          </p>
-                        </div>
+                      <div className="flex items-center space-x-1">
+                        <button
+                          onClick={() => handleCopy(item.enhanced)}
+                          className="p-1 rounded hover:bg-gray-800"
+                        >
+                          <Copy className="h-3 w-3" style={{ color: '#999' }} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(item.id)}
+                          className="p-1 rounded hover:bg-red-900"
+                        >
+                          <Trash2 className="h-3 w-3" style={{ color: '#ff6666' }} />
+                        </button>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </ScrollArea>
-          </Card>
+
+                    <div className="space-y-3">
+                      <div>
+                        <p className="text-xs mb-1" style={{ color: '#666' }}>Original:</p>
+                        <p className="text-sm" style={{ color: '#999' }}>
+                          {item.original}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs mb-1" style={{ color: '#666' }}>Enhanced:</p>
+                        <p className="text-sm" style={{ color: '#ccc' }}>
+                          {item.enhanced}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }
